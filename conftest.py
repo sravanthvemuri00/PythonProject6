@@ -1,20 +1,21 @@
-import pytest
 from selenium import webdriver
-
-
-def pytest_addoption(parser):parser.addoption("--browser", action="store",
-default="chrome", help="Type in browser name e.g.chrome OR firefox")
-
+from selenium.webdriver.chrome.options import Options
+import pytest
 
 @pytest.fixture(scope="class")
 def test_setup(request):
 
-    driver =webdriver.Chrome()
+    chrome_options = Options()
+    chrome_options.add_argument("--headless=new")   # IMPORTANT
+    chrome_options.add_argument("--no-sandbox")
+    chrome_options.add_argument("--disable-dev-shm-usage")
+    chrome_options.add_argument("--disable-gpu")
+    chrome_options.add_argument("--window-size=1920,1080")
+
+    driver = webdriver.Chrome(options=chrome_options)
+
     driver.get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login")
-    driver.maximize_window()
-    driver.implicitly_wait(5)
+
     request.cls.driver = driver
     yield
-    driver.close()
     driver.quit()
-    print("test is complete")
